@@ -1,0 +1,25 @@
+task_id: "[ID]"
+name: "[NAME]"
+domain: "[DOMAIN]"
+type: "[TYPE]"
+dependencies: []
+
+context_requirements:
+  needs: []
+  produces: []
+
+expert:
+  required: false
+  type: null
+  rationale: null
+
+implementation:
+  estimated_minutes: 0
+  complexity: "low"
+  notes: ""
+  deliverable: ""
+
+status: pending
+expert_context: null
+implementation_commit: null
+review_status: null
