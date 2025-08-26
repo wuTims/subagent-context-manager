@@ -1,26 +1,41 @@
-# WIP README
-- Still a WIP, mostly just jotting down ideas and keeping track of currently planned structure.
+# Subagent Context Manager
 
-## Purpose
-Creating a mroe defined sub-agent workflow that manages context in a lean manner. The general idea is to be able to break down tasks to be as isolated as possible. In this way, we can have expert sub-agents easily create core implementation details that can then be passed back to the Main agent. The Main agent only needs to read the output produced by the sub-agents and can still maintain a strong understand of the current session context. Once the proposed session focus is complete, we can initiate another sub-agent flow to take all of the generated contexts, summarize the implementation, and add to the overall Knowledge Bank in CLAUDE.md. We also maintain a core_modules folder that contains context files of every implemented core module separated by domain. This is an attempt to ensure Claude always has context of the already implemented core modules and doesn't implement code that breaks them or doesn't use them. 
+> 🚧 **Work in Progress** - This project is under active development. Documentation and features are subject to change.
 
-## Proposed Folder Strucutre
+## 📋 Overview
+
+A sophisticated context management system for Claude Code that enables lean, isolated task execution through specialized sub-agents. The system maintains comprehensive context awareness while allowing expert agents to work independently, passing only essential information back to the main orchestrator.
+
+### Core Concept
+
+Break down complex tasks into isolated, manageable units that can be handled by specialized sub-agents. Each agent maintains its own context window, preventing contamination and ensuring the main agent retains a clear understanding of the overall session without information overload.
+
+## 🎯 Purpose
+
+- **Lean Context Management**: Isolate task contexts to prevent information overflow
+- **Expert Specialization**: Deploy domain-specific sub-agents for targeted implementation
+- **Knowledge Persistence**: Automatically synthesize and store learnings in a central knowledge base
+- **Module Awareness**: Maintain comprehensive understanding of implemented core modules to prevent breaking changes
+
+## 📁 Project Structure
+
+```
 project-root/
 ├── docs/
-│   ├── main_architecture.md                     # Core architecture document
-│   ├── CLAUDE.md                                # Project configuration with Knowledge Base
+│   ├── main_architecture.md                # Core architecture document
+│   ├── CLAUDE.md                           # Project configuration with Knowledge Base
 │   │
-│   ├── commands/                                # Claude Code command definitions
-│   │   ├── new_session.md
-│   │   ├── next_task.md                        # NEW: Load next task
-│   │   ├── complete_task.md                    # NEW: Mark task complete
-│   │   ├── session_status.md
-│   │   ├── session_close.md
-│   │   ├── set_rework.md
-│   │   ├── update_core_module.md
-│   │   └── invoke_expert.md
+│   ├── commands/                           # Claude Code command definitions
+│   │   ├── new_session.md                  # Initialize new session
+│   │   ├── next_task.md                    # Load next task
+│   │   ├── complete_task.md                # Mark task complete
+│   │   ├── session_status.md               # Check progress
+│   │   ├── session_close.md                # Close and synthesize
+│   │   ├── set_rework.md                   # Flag for rework
+│   │   ├── update_core_module.md           # Update module registry
+│   │   └── invoke_expert.md                # Call specialized agent
 │   │
-│   ├── templates/                               # Template files
+│   ├── templates/                          # Reusable templates
 │   │   ├── task_index.template.yaml
 │   │   ├── task.template.yaml
 │   │   ├── general_context.template.md
@@ -28,23 +43,21 @@ project-root/
 │   │   ├── task_review.template.md
 │   │   └── task_test.template.md
 │   │
-│   ├── core_modules/                           # Master list of interfaces/types per domain
+│   ├── core_modules/                       # Module interface registry
 │   │   └── <domain>/
-│   │       └── context.md                      # All defined interfaces, types, data models
+│   │       └── context.md                  # Interfaces, types, data models
 │   │
-│   ├── session_context/                        # Per-session high-level context
+│   ├── session_context/                    # High-level session data
 │   │   └── <session_id>/
-│   │       ├── general_context.md              # Session overview and goals
-│   │       ├── task_index.yaml                 # Lightweight task tracker
-│   │       ├── tasks/                          # Individual task files
-│   │       │   ├── 001_<task_name>.yaml
-│   │       │   ├── 002_<task_name>.yaml
-│   │       │   └── ...
-│   │       └── session_summary.md              # Created by session_close
+│   │       ├── general_context.md          # Overview and goals
+│   │       ├── task_index.yaml             # Task tracker
+│   │       ├── tasks/                      # Individual task files
+│   │       │   └── XXX_<task_name>.yaml
+│   │       └── session_summary.md          # Final synthesis
 │   │
-│   ├── task_context/                           # Per-session implementation details
+│   ├── task_context/                       # Implementation details
 │   │   └── <session_id>/
-│   │       └── expert/                         # Expert subagent analyses
+│   │       └── expert/                     # Expert analyses
 │   │           ├── cardano_impl_context.md
 │   │           ├── auth_impl_context.md
 │   │           ├── sync_impl_context.md
@@ -52,23 +65,27 @@ project-root/
 │   │           ├── prisma_impl_context.md
 │   │           └── redis_impl_context.md
 │   │
-│   ├── reviews/                                # Code review documentation
+│   ├── reviews/                            # Code review artifacts
 │   │   └── <session_id>/
-│   │       ├── task_<id>_<name>_review.md     
-│   │       └── session_review_summary.md       
+│   │       ├── task_<id>_<name>_review.md
+│   │       └── session_review_summary.md
 │   │
-│   └── testing/                                # Test scenario documentation
+│   └── testing/                            # Test documentation
 │       └── <session_id>/
-│           ├── task_<id>_<name>_test.md        
-│           ├── mocking_requirements.md         
-│           └── session_test_summary.md         
+│           ├── task_<id>_<name>_test.md
+│           ├── mocking_requirements.md
+│           └── session_test_summary.md
 │
-└── src/                                        # [existing source code structure]
+└── src/                                    # Source code
+```
 
-## Flow Diagram
+## 🔄 Workflow
+
+### Visual Flow Diagram
+
 ```mermaid
 graph TD
-    Start([HITL: Start Feature]) --> NS[/new_session feature-name]
+    Start([HITL: Start Feature]) --> NS[new_session feature-name]
     NS --> TB[Task Breakdown Subagent]
     
     TB --> |Analyzes| ARCH[main_architecture.md]
@@ -86,14 +103,14 @@ graph TD
     RC --> IMPL
     
     IMPL --> |Commits Code| GIT[Git Commit]
-    GIT --> UCM[/update_core_module]
+    GIT --> UCM[update_core_module]
     UCM --> |Updates| CORE[core_modules/domain/context.md]
     
     CORE --> REV[Code Reviewer Subagent]
     REV --> |Creates| RVW[reviews/session/task_review.md]
     
     RVW --> CHK{Issues Found?}
-    CHK -->|Yes| RW[/set_rework flag]
+    CHK -->|Yes| RW[set_rework flag]
     RW --> |Re-analyze| DE
     
     CHK -->|No| TEST[Automation Tester Subagent]
@@ -101,137 +118,130 @@ graph TD
     
     TST --> NEXT{More Tasks?}
     NEXT -->|Yes| MA
-    NEXT -->|No| SC[/session_close]
+    NEXT -->|No| SC[session_close]
     
     SC --> SCA[Session Close Subagent]
     SCA --> |Updates| CLAUDE[CLAUDE.md Knowledge Base]
     SCA --> |Creates| SUM[session_summary.md]
 ```
 
-## General Flow Chart
-┌─────────────────────────────────────────────────────────────┐
-│                     INITIALIZATION PHASE                      │
-├─────────────────────────────────────────────────────────────┤
-│ 1. HITL triggers /new_session                                │
-│ 2. Task Breakdown Subagent analyzes feature requirements     │
-│ 3. Produces granular task list with:                         │
-│    - Dependencies                                            │
-│    - Context requirements                                    │
-│    - Expert subagent needs                                   │
-└─────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────┐
-│                    IMPLEMENTATION PHASE                       │
-├─────────────────────────────────────────────────────────────┤
-│ For each task:                                               │
-│ 1. Main Agent reads task from running_context                │
-│ 2. IF expert needed:                                         │
-│    - Domain Expert creates implementation context            │
-│    - Updates running_context with reference                  │
-│ 3. Main Agent implements using expert guidance               │
-│ 4. Incremental validation (build, lint)                      │
-│ 5. Commit with structured message                            │
-│ 6. Update core_modules with new interfaces                   │
-└─────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────┐
-│                      REVIEW PHASE                            │
-├─────────────────────────────────────────────────────────────┤
-│ 1. Code Reviewer analyzes implementation                     │
-│ 2. Creates review document                                   │
-│ 3. IF issues found:                                          │
-│    - Set rework flag                                         │
-│    - Return to Implementation Phase                          │
-│ 4. ELSE:                                                     │
-│    - Automation Tester creates test scenarios                │
-│    - Identifies mocking requirements                         │
-└─────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────┐
-│                      SYNTHESIS PHASE                         │
-├─────────────────────────────────────────────────────────────┤
-│ 1. All tasks complete                                        │
-│ 2. HITL triggers /session_close                              │
-│ 3. Session Close Subagent:                                   │
-│    - Synthesizes all work                                    │
-│    - Extracts lessons learned                                │
-│    - Updates CLAUDE.md knowledge base                        │
-│    - Creates session summary                                 │
-└─────────────────────────────────────────────────────────────┘
-## Commands
-### Session Management
+### Workflow Phases
 
-/new_session - Initialize new development session with incremented ID
-/session_status - Display current session progress and task completion
-/session_close - Close session and synthesize learnings into CLAUDE.md
+#### 1️⃣ Initialization Phase
+- Human triggers `/new_session` with feature name
+- Task Breakdown Subagent analyzes requirements
+- Produces granular task list with dependencies and context requirements
+
+#### 2️⃣ Implementation Phase
+For each task:
+1. Main Agent reads task from running context
+2. If expert needed → Domain Expert creates implementation context
+3. Main Agent implements using expert guidance
+4. Incremental validation (build, lint)
+5. Commit with structured message
+6. Update core modules with new interfaces
+
+#### 3️⃣ Review Phase
+1. Code Reviewer analyzes implementation
+2. Creates review document
+3. If issues found → Set rework flag and return to Implementation
+4. Else → Automation Tester creates test scenarios
+
+#### 4️⃣ Synthesis Phase
+1. All tasks complete
+2. Human triggers `/session_close`
+3. Session Close Subagent:
+   - Synthesizes all work
+   - Extracts lessons learned
+   - Updates CLAUDE.md knowledge base
+   - Creates session summary
+
+## 🛠 Commands
+
+### Session Management
+| Command | Description |
+|---------|-------------|
+| `/new_session` | Initialize new development session |
+| `/session_status` | Display current progress and task completion |
+| `/session_close` | Close session and synthesize learnings |
 
 ### Task Management
-
-/create_task - Add new task to running_context with dependencies
-/set_rework - Flag task for re-analysis after failed implementation
-/mark_complete - Mark task as complete and trigger review if needed
+| Command | Description |
+|---------|-------------|
+| `/next_task` | Load next task from queue |
+| `/complete_task` | Mark task as complete |
+| `/set_rework` | Flag task for re-analysis |
+| `/invoke_expert` | Call specialized sub-agent |
 
 ### Context Management
+| Command | Description |
+|---------|-------------|
+| `/update_core_module` | Add interfaces/types to core modules |
+| `/synthesize_experts` | Combine multiple expert contexts |
 
-/update_core_module - Add interfaces/types to core_modules/<domain>/context.md
-/synthesize_experts - Combine multiple expert contexts for cross-domain task
+## 🤖 Sub-agents
 
-## Subagents
 ### Task Breakdown Subagent
-Purpose: Analyze feature requirements and create granular task breakdown
-Context Files:
+**Purpose**: Analyze feature requirements and create granular task breakdown
 
-docs/main_architecture.md
-docs/session_context/<current>/general_context.md
-docs/core_modules/*/context.md
-CLAUDE.md
+**Context Files**:
+- `docs/main_architecture.md`
+- `docs/session_context/<current>/general_context.md`
+- `docs/core_modules/*/context.md`
+- `CLAUDE.md`
 
 ### Domain Expert Subagents
-Purpose: Provide detailed implementation guidance for domain-specific tasks
-Types: auth_expert, cardano_expert, sync_expert, defi_expert, prisma_expert, redis_expert
-Context Files:
+**Purpose**: Provide detailed implementation guidance for domain-specific tasks
 
-docs/main_architecture.md
-docs/core_modules/<domain>/context.md
-CLAUDE.md (lessons learned section)
-Specific task definition from running_context
+**Types**: 
+- `auth_expert`
+- `cardano_expert`
+- `sync_expert`
+- `defi_expert`
+- `prisma_expert`
+- `redis_expert`
+
+**Context Files**:
+- `docs/main_architecture.md`
+- `docs/core_modules/<domain>/context.md`
+- `CLAUDE.md` (lessons learned section)
+- Task definition from running context
 
 ### Code Reviewer Subagent
-Purpose: Review implemented code against requirements and best practices
-Context Files:
+**Purpose**: Review implemented code against requirements and best practices
 
-docs/task_context/<session>/running_context.md
-docs/session_context/<session>/general_context.md
-docs/main_architecture.md
-Recent git commits
-CLAUDE.md
+**Context Files**:
+- `docs/task_context/<session>/running_context.md`
+- `docs/session_context/<session>/general_context.md`
+- `docs/main_architecture.md`
+- Recent git commits
+- `CLAUDE.md`
 
 ### Automation Tester Subagent
-Purpose: Generate test scenarios and identify mocking requirements
-Context Files:
+**Purpose**: Generate test scenarios and identify mocking requirements
 
-docs/task_context/<session>/running_context.md
-docs/reviews/<session>/task_<name>_review.md
-Recent git commits
-docs/core_modules/<domain>/context.md
+**Context Files**:
+- `docs/task_context/<session>/running_context.md`
+- `docs/reviews/<session>/task_<name>_review.md`
+- Recent git commits
+- `docs/core_modules/<domain>/context.md`
 
 ### Session Close Subagent
-Purpose: Synthesize session work into executive summary and lessons learned
-Context Files:
+**Purpose**: Synthesize session work into executive summary and lessons learned
 
-docs/task_context/<session>/*
-docs/session_context/<session>/general_context.md
-docs/reviews/<session>/*
-docs/testing/<session>/*
+**Context Files**:
+- `docs/task_context/<session>/*`
+- `docs/session_context/<session>/general_context.md`
+- `docs/reviews/<session>/*`
+- `docs/testing/<session>/*`
 
-## WIP Consistent Output Format Definition
-### For Expert Subagents
-# Expert Subagent Output Instructions
+## 📝 Output Format Specifications
 
-## MANDATORY OUTPUT FORMAT
+### Expert Subagent Output Format
 
-You MUST append to: `task_context/[session_id]/expert/[your_expert_type]_impl_context.md`
-Use this EXACT format:
+Expert subagents must append to: `task_context/[session_id]/expert/[expert_type]_impl_context.md`
+
+```markdown
 ## Task [task_id]: [task_name]
 
 ### Implementation Approach
@@ -240,56 +250,45 @@ Use this EXACT format:
 3. [Step 3]
 
 ### Code Structure
-```typescript
+\```typescript
 // Exact imports needed
 import { X } from 'y';
 
 // Class/function skeleton
 export class ServiceName {
   // Constructor with dependencies
-  
   // Method signatures
 }
-```
+\```
+
 ### Specific Patterns
+- **Pattern Name**: [How to implement]
+- **Library Usage**: [Exact methods and versions]
 
-Pattern Name: [How to implement]
-Library Usage: [Exact methods and versions]
+### Error Handling
+- **ErrorType1**: [How to handle]
+- **ErrorType2**: [How to handle]
 
-Error Handling
+### Testing Requirements
+**Must Test**:
+- [Test case 1]
+- [Test case 2]
 
-ErrorType1: [How to handle]
-ErrorType2: [How to handle]
-
-Testing Requirements
-Must Test:
-
-[Test case 1]
-[Test case 2]
-
-### Mock Requirements:
-
-[Service]: Use [mock approach]
+**Mock Requirements**:
+- [Service]: Use [mock approach]
 
 ### Gotchas
 ⚠️ [Common mistake to avoid]
 ⚠️ [Performance consideration]
+```
 
-### VALIDATION
-After writing, verify:
-☐ Section header includes task_id
-☐ All code blocks have language tags
-☐ Specific library versions mentioned
-☐ No vague instructions
-For Session Close Subagent
-markdown# Session Close Subagent Instructions
+### Session Close Subagent Output Format
 
-## MANDATORY OUTPUTS
+#### Output 1: Session Summary
+Location: `session_context/[session_id]/session_summary.md`
 
-### OUTPUT 1: session_summary.md
-Create at: `session_context/[session_id]/session_summary.md`
-
-## Session Summary: [session_id]_[feature_name]
+```markdown
+# Session Summary: [session_id]_[feature_name]
 
 ## Executive Summary
 [2-3 sentences of what was accomplished]
@@ -314,26 +313,36 @@ Create at: `session_context/[session_id]/session_summary.md`
 ### Recommendations for Next Session
 1. [Recommendation 1]
 2. [Recommendation 2]
-OUTPUT 2: CLAUDE.md Update
-Append to the ## 📚 Accumulated Knowledge Base section:
-yaml### Session History
+```
+
+#### Output 2: CLAUDE.md Update
+Append to the `## Accumulated Knowledge Base` section:
+
+```yaml
+### Session History
 [session_id]_[feature_name]:
   date: [YYYY-MM-DD]
   key_insights:
     - "[Reusable insight 1]"
     - "[Reusable insight 2]"
     - "[Reusable insight 3]"
-OUTPUT 3: Status Updates
+```
 
-Set current_session_id: null in CLAUDE.md
-Add session_status: closed to general_context.md
+## TODO
 
-# TODO
-1. Define rest of sub-agents
-    - Need to ensure the sub-agents have the same instructions for consistent output format
-    - Should have similar Goals, Rules, Outputs
-2. Review overall flow
-3. Fill out docs/ structure
-4. Have Claude review design
-5. Test flow
+- [ ] Define remaining sub-agents with consistent output formats
+- [ ] Ensure all sub-agents have similar Goals, Rules, and Outputs structure
+- [ ] Review overall workflow for completeness
+- [ ] Populate docs/ structure with templates
+- [ ] Have Claude review the design
+- [ ] Test complete workflow end-to-end
 
+## Getting Started
+
+1. Clone the repository
+2. Set up the folder structure as outlined above
+3. Configure CLAUDE.md with your project specifics
+4. Initialize your first session with `/new_session`
+5. Follow the workflow phases for development
+
+---
